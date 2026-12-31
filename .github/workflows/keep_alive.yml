@@ -1,0 +1,45 @@
+name: Website Keep-Alive Automation
+
+on:
+  schedule:
+    # Every 3 hours (9 AM, 12 PM, 3 PM, 6 PM,
+    # 9 PM, 12 AM, 3 AM and 6 AM IST)
+    - cron: "30 0,3,6,9,12,15,18,21 * * *"
+
+  # Allow manual execution
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keep-websites-awake:
+    name: Visit Configured Websites
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Dependencies
+        run: uv sync --locked
+
+      - name: Run Website Keep-Alive
+        run: uv run python main.py
+
+      - name: Upload Execution Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-keep-alive-logs-${{ github.run_id }}
+          path: logs/keep_alive.log
+          if-no-files-found: ignore
+          retention-days: 7

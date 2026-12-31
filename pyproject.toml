@@ -1,0 +1,13 @@
+[project]
+name = "website-keep-alive"
+version = "0.1.0"
+description = "Automated website keep-alive monitoring using Python and GitHub Actions"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.32.0",
+    "python-dotenv>=1.0.0",
+]
+
+[tool.uv]
+package = false
